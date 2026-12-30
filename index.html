@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#7655bd">
+  <meta name="description" content="Organize sua equipe e suas tarefas com o TaskFlow.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+  <title>TaskFlow — Meu Kanban</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="TaskFlow início">
+        <span class="brand-mark">✦</span>
+        <span><strong>TaskFlow</strong><small>Organize. Distribua. Conquiste.</small></span>
+      </a>
+      <div class="top-actions">
+        <span class="offline-pill" id="connectionState"><i></i><span>Verificando...</span></span>
+        <button class="icon-btn" id="installBtn" hidden title="Instalar aplicativo">↓ <span>Instalar</span></button>
+      </div>
+    </header>
+
+    <main>
+      <section class="welcome-row">
+        <div><p class="eyebrow">SEU ESPAÇO DE ORGANIZAÇÃO</p><h1>Olá! Vamos organizar? <span>✦</span></h1><p class="muted">Acompanhe as atividades e mantenha todo mundo na mesma página.</p></div>
+        <button class="primary-btn" id="newTaskTop">＋ Nova tarefa</button>
+      </section>
+
+      <section class="stats-grid" aria-label="Resumo das tarefas">
+        <article class="stat-card lilac"><span class="stat-icon">▤</span><div><strong id="totalCount">0</strong><small>Tarefas no total</small></div></article>
+        <article class="stat-card blue"><span class="stat-icon">◷</span><div><strong id="doingCount">0</strong><small>Em andamento</small></div></article>
+        <article class="stat-card green"><span class="stat-icon">✓</span><div><strong id="doneCount">0</strong><small>Concluídas</small></div></article>
+        <article class="stat-card peach"><span class="stat-icon">♙</span><div><strong id="peopleCount">0</strong><small>Pessoas na equipe</small></div></article>
+      </section>
+
+      <nav class="tabs" aria-label="Navegação principal">
+        <button class="tab active" data-tab="board">▦ <span>Quadro</span></button>
+        <button class="tab" data-tab="team">♙ <span>Equipe</span></button>
+        <button class="tab" data-tab="share">↗ <span>WhatsApp</span></button>
+      </nav>
+
+      <section class="view active" id="boardView">
+        <div class="section-heading">
+          <div><h2>Quadro Kanban</h2><p class="muted">Arraste os cartões entre as etapas para atualizar o andamento.</p></div>
+          <div class="board-tools"><input id="searchInput" class="search" type="search" placeholder="⌕  Buscar tarefa..." aria-label="Buscar tarefa"><button class="primary-btn" id="newTaskBoard">＋ Criar tarefa</button></div>
+        </div>
+        <div class="board" id="board">
+          <section class="kanban-column" data-status="todo"><header><span class="column-dot dot-lilac"></span><h3>A fazer</h3><b class="column-count">0</b></header><div class="task-list" data-dropzone="todo"></div><button class="add-card" data-add="todo">＋ Adicionar tarefa</button></section>
+          <section class="kanban-column" data-status="doing"><header><span class="column-dot dot-blue"></span><h3>Em andamento</h3><b class="column-count">0</b></header><div class="task-list" data-dropzone="doing"></div><button class="add-card" data-add="doing">＋ Adicionar tarefa</button></section>
+          <section class="kanban-column" data-status="done"><header><span class="column-dot dot-green"></span><h3>Concluído</h3><b class="column-count">0</b></header><div class="task-list" data-dropzone="done"></div><button class="add-card" data-add="done">＋ Adicionar tarefa</button></section>
+        </div>
+        <p class="drag-hint">Dica: no celular, toque e segure um cartão e arraste até outra coluna.</p>
+      </section>
+
+      <section class="view" id="teamView">
+        <div class="section-heading"><div><h2>Equipe</h2><p class="muted">Cadastre as pessoas que poderão receber tarefas.</p></div></div>
+        <form id="personForm" class="inline-form"><input id="personName" maxlength="50" placeholder="Nome da pessoa" required><button class="primary-btn">＋ Adicionar pessoa</button></form>
+        <div id="peopleList" class="people-grid"></div>
+      </section>
+
+      <section class="view" id="shareView">
+        <div class="section-heading"><div><h2>Compartilhar pelo WhatsApp</h2><p class="muted">Prepare um resumo das tarefas para enviar à equipe.</p></div></div>
+        <div class="share-panel">
+          <label for="phoneInput">Número do WhatsApp <span>(opcional, com DDD)</span></label>
+          <input id="phoneInput" inputmode="tel" placeholder="Ex.: 5547999999999">
+          <label for="messageInput">Mensagem</label>
+          <textarea id="messageInput" rows="9">Olá! Segue a distribuição das tarefas. Por favor, confira suas responsabilidades. Obrigada!</textarea>
+          <div class="share-actions"><button class="secondary-btn" id="generateMessage">Gerar resumo das tarefas</button><button class="whatsapp-btn" id="sendWhatsapp">↗ Abrir WhatsApp</button></div>
+          <p class="small-note">O WhatsApp precisa de internet para enviar mensagens. O TaskFlow continua funcionando offline; o envio será aberto quando houver conexão.</p>
+        </div>
+      </section>
+    </main>
+    <footer>TaskFlow <span>•</span> Seus dados ficam salvos neste dispositivo.</footer>
+  </div>
+
+  <dialog id="taskDialog">
+    <form id="taskForm" method="dialog" class="dialog-form">
+      <div class="dialog-head"><div><p class="eyebrow">ORGANIZAÇÃO DA EQUIPE</p><h2 id="dialogTitle">Nova tarefa</h2></div><button type="button" class="close-btn" id="closeDialog" aria-label="Fechar">×</button></div>
+      <input type="hidden" id="taskId">
+      <label for="taskTitle">Nome da tarefa</label><input id="taskTitle" maxlength="100" placeholder="Ex.: Conferir documentos" required>
+      <label for="taskPerson">Responsável</label><select id="taskPerson"><option value="">Sem responsável</option></select>
+      <div class="form-row"><div><label for="taskPriority">Prioridade</label><select id="taskPriority"><option>Baixa</option><option selected>Média</option><option>Alta</option></select></div><div><label for="taskStatus">Etapa</label><select id="taskStatus"><option value="todo">A fazer</option><option value="doing">Em andamento</option><option value="done">Concluído</option></select></div></div>
+      <label for="taskLink">Link de apoio <span>(opcional)</span></label><input id="taskLink" type="url" placeholder="https://...">
+      <label for="taskNotes">Descrição <span>(opcional)</span></label><textarea id="taskNotes" rows="3" placeholder="Detalhes ou orientações..."></textarea>
+      <div class="dialog-actions"><button type="button" class="secondary-btn" id="deleteTask" hidden>Excluir</button><button type="button" class="secondary-btn" id="cancelDialog">Cancelar</button><button class="primary-btn" type="submit">Salvar tarefa</button></div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
